@@ -12,9 +12,11 @@ Your PC talks to the Render server: make a voice, upload a video. Standard libra
                                                                           "video_type": "auto",  (auto|short|long)
                                                                           "cover": "cover.jpg"}  (optional thumbnail, JPG 9:16)
 
-Server: env YT_SERVER (default below). Google Cloud Run (private):
-  set YT_SERVER=https://autimate-mcp-559325411060.asia-south1.run.app  (uses your  gcloud auth login). API key: env API_KEY, or the file apikey.txt next to this script,
-or ~/.youtube-mcp/api_key.txt. No YouTube token or Sarvam key is needed on the PC.
+Server: Google Cloud Run (default below). Another server: env YT_SERVER, e.g. the old Render one
+  set YT_SERVER=https://youtube-mcp-5wk1.onrender.com
+If the Cloud Run service is private, your  gcloud auth login  is used automatically.
+API key: env API_KEY, or the file apikey.txt next to this script, or ~/.youtube-mcp/api_key.txt.
+No YouTube token or Sarvam key is needed on the PC.
 """
 import json
 import os
@@ -24,7 +26,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-SERVER = os.environ.get("YT_SERVER", "https://youtube-mcp-5wk1.onrender.com").rstrip("/")
+SERVER = os.environ.get("YT_SERVER", "https://autimate-mcp-559325411060.asia-south1.run.app").rstrip("/")
 
 
 def api_key() -> str:
@@ -38,12 +40,25 @@ def api_key() -> str:
 
 
 _GOOGLE_TOKEN = ""
+_PRIVATE = None     # Cloud Run: None = not checked yet
+
+
+def is_private() -> bool:
+    """A private Cloud Run service answers 403 before our code runs; a public one answers /health."""
+    global _PRIVATE
+    if _PRIVATE is None:
+        try:
+            urllib.request.urlopen(SERVER + "/health", timeout=120).close()
+            _PRIVATE = False
+        except urllib.error.HTTPError as e:
+            _PRIVATE = e.code in (401, 403)
+    return _PRIVATE
 
 
 def auth_headers() -> dict:
-    """Render: the API key. Private Google Cloud Run (*.run.app): your gcloud login + the API key."""
+    """Public server: the API key. Private Google Cloud Run: your gcloud login + the API key."""
     global _GOOGLE_TOKEN
-    if ".run.app" not in SERVER:
+    if ".run.app" not in SERVER or not is_private():
         return {"Authorization": f"Bearer {api_key()}"}
     if not _GOOGLE_TOKEN:
         import shutil
