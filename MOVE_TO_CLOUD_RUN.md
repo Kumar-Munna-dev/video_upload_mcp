@@ -1,6 +1,8 @@
 # 🚚 Render se Google Cloud Run par shift karna (step by step)
 
-> ✅ **Step 1 aur Step 2 ho chuke hain** (23 Nov 2026): service public hai (sirf API key se chalti hai), Instagram cover chalu hai.
+> ✅ **Shift ho gaya (23 Nov 2026).** Step 1-5, 7, 8 ho chuke: service public (sirf API key se), Instagram cover on,
+> `render_client.py` + teeno skills + `CLAUDE.md` Cloud Run par, test pass, Render suspended.
+> 🟡 Bacha: **Step 6** (claude.ai connector mein naya address `connector_url.txt` se).
 
 Is guide ke baad aapka **ek hi server** hoga: Google Cloud Run.
 Render band ho jaayega. Har step ke baad ✅ **check** hai: woh pass ho, tabhi aage badho.

@@ -10,12 +10,15 @@ Yeh **Hindi aawaz** (voice-over) bhi bana deta hai.
                                        ──▶  Facebook 👍
 ```
 
-Server **do ghar** mein rehta hai (dono mein same code):
+Server ka **ghar = Google Cloud Run** 🔵:
 
 | Ghar | Address | Kaun use kar sakta hai |
 |---|---|---|
-| 🟣 **Render** | `https://youtube-mcp-5wk1.onrender.com` | jiske paas **API key** ho (koi bhi AI) |
-| 🔵 **Google Cloud Run** | `https://autimate-mcp-559325411060.asia-south1.run.app` | sirf aapka **Google login** + API key (private) |
+| 🔵 **Google Cloud Run** (main) | `https://autimate-mcp-559325411060.asia-south1.run.app` | sirf jiske paas **API key** ho (bina key: 401) |
+| 🟣 Render (purana, **band**) | `https://youtube-mcp-5wk1.onrender.com` | suspended (23 Nov 2026). Neeche jahan "Render" likha hai, ab wahi kaam Cloud Run mein karo |
+
+> AI connector address ab: `https://autimate-mcp-559325411060.asia-south1.run.app/<API_KEY>/mcp`
+> Shift ki poori kahani: [MOVE_TO_CLOUD_RUN.md](MOVE_TO_CLOUD_RUN.md)
 
 > 📘 **Poori detail chahiye?** [GUIDE.md](GUIDE.md) padho: setup zero se, saare tools/endpoints, code badalna, limits, problems.
 
