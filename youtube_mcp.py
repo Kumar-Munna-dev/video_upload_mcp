@@ -264,9 +264,21 @@ def run_http() -> None:
     from starlette.responses import JSONResponse, Response
     from starlette.routing import Route
 
-    api_key = os.environ.get("API_KEY")
-    if not api_key:
-        sys.exit("Set the API_KEY environment variable first (any long secret text).")
+    api_key = os.environ.get("API_KEY", "").strip()
+    if len(api_key) < 24:      # a short key could be guessed
+        sys.exit("Set API_KEY to a long secret (24+ characters): "
+                 'python -c "import secrets; print(secrets.token_urlsafe(32))"')
+
+    def key_ok(scope) -> bool:
+        """Is the API key in  Authorization: Bearer <key>,  X-API-Key: <key>  or  ?key=<key>?
+        (compare_digest: the time taken never hints how much of a wrong key was right)"""
+        import hmac
+        from urllib.parse import parse_qs
+        headers = dict(scope.get("headers") or [])
+        tries = [headers.get(b"authorization", b"").decode(errors="ignore").removeprefix("Bearer ").strip(),
+                 headers.get(b"x-api-key", b"").decode(errors="ignore").strip()]
+        tries += parse_qs(scope.get("query_string", b"").decode(errors="ignore")).get("key", [])
+        return any(hmac.compare_digest(t.encode(), api_key.encode()) for t in tries if t)
 
     async def voice(request):
         """JSON {text, speaker, pace} -> WAV."""
@@ -383,7 +395,10 @@ def run_http() -> None:
         return Response(item["wav"], media_type="audio/wav")
 
     async def health(request):
-        """GET /health (no key): is the server awake + which accounts are set (no tokens)."""
+        """GET /health: without the key only {"ok": true} (server is awake);
+        with the key also which accounts are set (never tokens)."""
+        if not key_ok(request.scope):
+            return JSONResponse({"ok": True})
         return JSONResponse({"ok": True, "youtube": accounts(), "instagram": social.accounts("instagram"),
                              "facebook": social.accounts("facebook"), "meta_api": social.API_VERSION})
 
@@ -403,18 +418,15 @@ def run_http() -> None:
         """Allow only requests with  ?key=API_KEY  or  Authorization: Bearer API_KEY.
         The random one-time links (/u/..., /v/..., /c/...) are their own key. /.well-known/ is left open so that
         claude.ai's connector check gets a plain 404 = "no OAuth login needed" (the key is in the URL)."""
-        if scope["type"] == "http" and scope["path"].startswith(f"/{api_key}/"):
+        import hmac
+        first = scope["path"].split("/", 2)[1] if scope["type"] == "http" and scope["path"].count("/") >= 2 else ""
+        if first and hmac.compare_digest(first.encode(), api_key.encode()):
             # key inside the path: https://.../<API_KEY>/mcp  (for connectors that drop ?key=)
             scope = {**scope, "path": scope["path"][len(api_key) + 1:], "raw_path": None}
             return await app(scope, receive, send)
         if scope["type"] == "http" and not scope["path"].startswith(("/u/", "/v/", "/c/", "/.well-known/", "/health")):
-            headers = dict(scope["headers"])
-            query = scope.get("query_string", b"").decode()
-            # key in "Authorization: Bearer <key>", "X-API-Key: <key>" (private Cloud Run: Authorization
-            # then carries the Google login) or ?key=<key>
-            if headers.get(b"authorization", b"").decode() != f"Bearer {api_key}" \
-                    and headers.get(b"x-api-key", b"").decode() != api_key \
-                    and f"key={api_key}" not in query.split("&"):
+            if not key_ok(scope):
+                await asyncio.sleep(1)      # slow down anyone guessing keys
                 return await JSONResponse({"error": "wrong or missing API key"}, 401)(scope, receive, send)
         await app(scope, receive, send)
 
