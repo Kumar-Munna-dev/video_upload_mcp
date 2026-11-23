@@ -333,7 +333,7 @@ Har chaabi ek **dabba** (environment variable) mein rehti hai. Badalna = **naya 
   A value may be wrapped in `'...'` (Render "Add from .env" keeps quotes; the server strips them).
 - **Web endpoints** (API key as `Authorization: Bearer <key>`, `X-API-Key: <key>` or `?key=<key>`):
   `POST /voice`, `POST /upload`, `POST /social/<instagram|facebook>/<name>`, `POST /cover`, `GET /channels`,
-  `GET /social`, `/mcp`. Without key: `GET /health`, one-time links `/u/…`, `/v/…`, `/c/…` (random, 1 hour).
+  `GET /social`, `/mcp`. Without key: `GET /health` (only `{ok: true}`; account names need the key), one-time links `/u/…`, `/v/…`, `/c/…` (random, 1 hour).
 - **YouTube permissions:** only `youtube.upload` + `youtube.readonly` (no delete/edit).
 - **Memory:** voices/covers kept in RAM max 1 hour, max 120 MB per store. Videos are deleted right after upload.
 - **Render:** Blueprint from `render.yaml`, free plan (sleeps after 15 min idle).

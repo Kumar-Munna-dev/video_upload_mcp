@@ -1,5 +1,7 @@
 # 🚚 Render se Google Cloud Run par shift karna (step by step)
 
+> ✅ **Step 1 aur Step 2 ho chuke hain** (23 Nov 2026): service public hai (sirf API key se chalti hai), Instagram cover chalu hai.
+
 Is guide ke baad aapka **ek hi server** hoga: Google Cloud Run.
 Render band ho jaayega. Har step ke baad ✅ **check** hai: woh pass ho, tabhi aage badho.
 
@@ -35,7 +37,7 @@ gcloud run services add-iam-policy-binding autimate-mcp --region asia-south1 --p
 
 ✅ **Check:** browser mein kholo:
 `https://autimate-mcp-559325411060.asia-south1.run.app/health`
-→ `{"ok":true, "youtube":[...], "instagram":[...], "facebook":[...]}` dikhna chahiye.
+→ `{"ok":true}` dikhna chahiye. (Bina key ke bas itna hi dikhta hai. Account ke naam sirf key ke saath.)
 
 ✅ **Check 2 (darwaza bina chaabi ke band hai?):**
 `https://autimate-mcp-559325411060.asia-south1.run.app/social`

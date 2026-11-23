@@ -242,7 +242,7 @@ Key teen tarah se bhej sakte ho: `Authorization: Bearer <KEY>`, `X-API-Key: <KEY
 
 | Method | Path | Key? | Body | Jawab |
 |---|---|---|---|---|
-| GET | `/health` | ❌ | – | jaag raha hai? kaunse accounts set hain (tokens nahi) |
+| GET | `/health` | ❌ | – | bina key: sirf `{"ok": true}` (jaag raha hai). Key ke saath: kaunse accounts set hain (tokens kabhi nahi) |
 | POST | `/voice` | ✅ | JSON `{"text", "speaker", "pace"}` | WAV |
 | POST | `/upload?title=&description=&tags=a,b&privacy=&category=&account=&cover=` | ✅ | MP4 | YouTube link |
 | POST | `/social/<instagram\|facebook>/<naam>?title=&description=&hashtags=a,b&video_type=&cover=` | ✅ | MP4 | post link |
@@ -437,7 +437,8 @@ Phir:
 - 🔑 **API key** = poori taakat. Jiske paas key, woh teeno channels par post kar sakta hai. Leak ho → turant badlo (section 10).
 - Connector address `.../<KEY>/mcp` mein key hai. Ise share mat karo.
 - One-time links random hote hain aur 1 ghante / 1 baar chalte hain.
-- `/health` sirf account ke **naam** dikhata hai, tokens nahi.
+- `/health` bina key ke sirf `{"ok": true}` deta hai. Key ke saath account ke **naam** (tokens kabhi nahi).
+- Key `hmac.compare_digest` se check hoti hai, galat key par 1 second ruk kar jawab aata hai (guess karna mushkil), aur 24 akshar se chhoti key par server chalta hi nahi.
 - YouTube token sirf **upload + readonly** (delete/edit nahi kar sakta).
 - Videos server par nahi rukti. Upload ke turant baad delete hoti hain.
 - Cloud Run **private** hai. Google login ke bina 403 aata hai.
