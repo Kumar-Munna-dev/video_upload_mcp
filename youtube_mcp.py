@@ -87,11 +87,16 @@ def login(account: str) -> None:
     from google_auth_oauthlib.flow import InstalledAppFlow
 
     flow = InstalledAppFlow.from_client_secrets_file(str(BASE / "client_secret.json"), SCOPES)
-    creds = flow.run_local_server(port=0, prompt="consent select_account")
+    print(f"Browser: pick the Google account and the YouTube channel for '{account}' (5 minutes).", flush=True)
+    creds = flow.run_local_server(port=0, prompt="consent select_account", timeout_seconds=300)
+    # which channel did the user actually pick? (a wrong pick would upload to the wrong channel)
+    title = build("youtube", "v3", credentials=creds, cache_discovery=False).channels() \
+        .list(part="snippet", mine=True).execute()["items"][0]["snippet"]["title"]
     out = BASE / "tokens" / f"{account}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(creds.to_json())
-    print(f"Token saved: {out}. Put its whole text in Render as YOUTUBE_TOKEN_{account.upper()}.")
+    print(f"Token saved: {out}\nCHANNEL: {title}   <- is this the channel for '{account}'? If not, run auth again.\n"
+          f"Then put its whole text in Cloud Run as YOUTUBE_TOKEN_{account.upper()}.")
 
 
 def youtube(account: str):
